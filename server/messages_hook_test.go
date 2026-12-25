@@ -21,17 +21,13 @@ func TestMessageHasBeenPostedSendsReplyAuthor(t *testing.T) {
 		err      *model.AppError
 		expected string
 	}{
-		"full name": {
+		"username only": {
 			user:     &model.User{Username: "jane", FirstName: "Jane", LastName: "Doe", Email: "jane@example.com"},
-			expected: `{"command":"msg","msg":"hello","user":{"name":"Jane Doe","email":"jane@example.com"}}`,
-		},
-		"username fallback": {
-			user:     &model.User{Username: "jane", Email: "jane@example.com"},
-			expected: `{"command":"msg","msg":"hello","user":{"name":"jane","email":"jane@example.com"}}`,
+			expected: `{"command":"msg","msg":"hello","username":"jane"}`,
 		},
 		"failed lookup": {
 			err:      model.NewAppError("GetUser", "not_found", nil, "", http.StatusNotFound),
-			expected: `{"command":"msg","msg":"hello","user":null}`,
+			expected: `{"command":"msg","msg":"hello","username":""}`,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

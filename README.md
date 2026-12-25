@@ -66,13 +66,13 @@ Forked from: https://gitlab.com/itk.fr/matternelle/
 
 ### Reply author
 
-Each reply sent over the WebSocket contains the name (full name, or username if not set) and email of the Mattermost user who wrote it:
+Each reply sent over the WebSocket contains the username of the Mattermost user who wrote it:
 
 ```json
-{"command": "msg", "msg": "Hello, how can I help?", "user": {"name": "Jane Doe", "email": "jane@example.com"}}
+{"command": "msg", "msg": "Hello, how can I help?", "username": "jane"}
 ```
 
-`user` is `null` if the author can't be retrieved. The web component does not display this info, but any visitor receiving a reply can read it in their browser, whatever the Mattermost privacy settings are.
+`username` is an empty string if the author can't be retrieved. The web component does not display it, but any visitor receiving a reply can read it in their browser.
 
 ## Developing
 

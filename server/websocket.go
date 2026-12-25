@@ -43,17 +43,11 @@ type Command struct {
 // userLocationPrefix introduces the visitor's location in the Mattermost thread.
 const userLocationPrefix = "📍 User Location \n\t "
 
-// ReplyUser describes the Mattermost user who replied. It is readable by the visitor.
-type ReplyUser struct {
-	Name  string `json:"name"`
-	Email string `json:"email"`
-}
-
-// ReplyCommand is a chat message sent to the visitor. User is null when the author is unknown.
+// ReplyCommand is a chat message sent to the visitor. Username is empty when the author is unknown.
 type ReplyCommand struct {
-	Command string     `json:"command"`
-	Msg     string     `json:"msg,omitempty"`
-	User    *ReplyUser `json:"user"`
+	Command  string `json:"command"`
+	Msg      string `json:"msg,omitempty"`
+	Username string `json:"username"`
 }
 
 func (p *Plugin) ws(w http.ResponseWriter, r *http.Request) {
@@ -100,7 +94,7 @@ func (p *Plugin) ws(w http.ResponseWriter, r *http.Request) {
 				p.API.LogError("can't deliver location because no token")
 			}
 		} else {
-			appUser.SendMessage("error : unknown command", nil)
+			appUser.SendMessage("error : unknown command", "")
 		}
 	}
 }
