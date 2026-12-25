@@ -58,12 +58,12 @@ func TestLocationIsPostedInVisitorThread(t *testing.T) {
 		Command{Command: "location", Msg: "Paris, France"},
 	)
 
-	require.Len(t, posts, 4) // connected, msg, location, disconnected
-	assert.Equal(t, "hello", posts[1].Message)
-	assert.Equal(t, "📍 User Location \n\t Paris, France", posts[2].Message)
-	assert.Equal(t, "root", posts[2].RootId)
-	assert.Equal(t, "channel", posts[2].ChannelId)
-	assert.Equal(t, "bot", posts[2].UserId)
+	require.Len(t, posts, 2) // nothing is posted on connect or disconnect
+	assert.Equal(t, "hello", posts[0].Message)
+	assert.Equal(t, "📍 User Location \n\t Paris, France", posts[1].Message)
+	assert.Equal(t, "root", posts[1].RootId)
+	assert.Equal(t, "channel", posts[1].ChannelId)
+	assert.Equal(t, "bot", posts[1].UserId)
 }
 
 func TestLocationWithoutTokenIsNotPosted(t *testing.T) {
@@ -78,4 +78,31 @@ func TestLocationWithoutTokenIsNotPosted(t *testing.T) {
 	runVisitor(t, p, Command{Command: "location", Msg: "Paris, France"})
 
 	api.AssertNotCalled(t, "CreatePost", mock.Anything)
+}
+
+func TestConnectAndDisconnectPostNothing(t *testing.T) {
+	for name, tc := range map[string]struct {
+		token   string
+		invalid bool
+	}{
+		"valid token":   {token: "token"},
+		"unknown token": {token: "other", invalid: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			api := &plugintest.API{}
+			defer api.AssertExpectations(t)
+			api.On("KVGet", nbUsersChatKey).Return(nil, nil)
+			api.On("LogError", "websocket read json:", "err", mock.Anything).Return()
+			if tc.invalid {
+				api.On("LogError", "err new token app user", "err", mock.Anything).Return().Once()
+			}
+
+			p := &Plugin{BotUserID: "bot", Applications: []*App{{Name: "app", Token: "token", ChannelId: "channel"}}}
+			p.SetAPI(api)
+			runVisitor(t, p, Command{Command: "tokenApp", AppUserToken: tc.token})
+
+			api.AssertNotCalled(t, "CreatePost", mock.Anything)
+			assert.Empty(t, p.Users)
+		})
+	}
 }
