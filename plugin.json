@@ -5,13 +5,8 @@
     "version": "0.2.0",
     "server": {
         "executables": {
-            "linux-amd64": "server/dist/plugin-linux-amd64",
-            "darwin-amd64": "server/dist/plugin-darwin-amd64",
-            "windows-amd64": "server/dist/plugin-windows-amd64.exe"
+            "linux-amd64": "server/dist/plugin-linux-amd64"
         }
-    },
-    "webapp": {
-        "bundle_path": "webapp/dist/main.js"
     },
     "settings_schema": {
         "header": "Transform your mattermost instance to a full featured chat on any WebApp.  \n \n Instructions for setup are [available here](https://github.com/ashishbhate/matternelle)",
