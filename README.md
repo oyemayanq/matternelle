@@ -64,6 +64,16 @@ Forked from: https://gitlab.com/itk.fr/matternelle/
 * Every time a user will ask for help, it will build a new thread in your mattermost channel
 * Every time someone respond to this thread, user will be notified in app
 
+### Reply author
+
+Each reply sent over the WebSocket contains the name (full name, or username if not set) and email of the Mattermost user who wrote it:
+
+```json
+{"command": "msg", "msg": "Hello, how can I help?", "user": {"name": "Jane Doe", "email": "jane@example.com"}}
+```
+
+`user` is `null` if the author can't be retrieved. The web component does not display this info, but any visitor receiving a reply can read it in their browser, whatever the Mattermost privacy settings are.
+
 ## Developing
 
 This plugin contains both a server and web app portion.

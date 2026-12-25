@@ -40,6 +40,22 @@ type Command struct {
 	AppUserToken string `json:"appUserToken,omitempty"`
 }
 
+// userLocationPrefix introduces the visitor's location in the Mattermost thread.
+const userLocationPrefix = "📍 User Location \n\t "
+
+// ReplyUser describes the Mattermost user who replied. It is readable by the visitor.
+type ReplyUser struct {
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
+
+// ReplyCommand is a chat message sent to the visitor. User is null when the author is unknown.
+type ReplyCommand struct {
+	Command string     `json:"command"`
+	Msg     string     `json:"msg,omitempty"`
+	User    *ReplyUser `json:"user"`
+}
+
 func (p *Plugin) ws(w http.ResponseWriter, r *http.Request) {
 	c, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
@@ -75,8 +91,16 @@ func (p *Plugin) ws(w http.ResponseWriter, r *http.Request) {
 			if err := p.NewAppUserToken(appUser, cmd.AppUserToken); err != nil {
 				p.API.LogError("err new token app user", "err", err.Error())
 			}
+		} else if cmd.Command == "location" {
+			if appUser.Token != "" {
+				if err := p.NewMessageFromAppUser(appUser, userLocationPrefix+cmd.Msg); err != nil {
+					p.API.LogError("err getting user location from client", "err", err.Error())
+				}
+			} else {
+				p.API.LogError("can't deliver location because no token")
+			}
 		} else {
-			appUser.SendMessage("error : unknown command")
+			appUser.SendMessage("error : unknown command", nil)
 		}
 	}
 }
