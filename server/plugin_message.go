@@ -19,19 +19,23 @@ func (p *Plugin) PostPluginMessage(channelId string, msg string) (string, error)
 	return post.Id, nil
 }
 
-func (p *Plugin) PostUserMessage(user *AppUser, msg string) (string, error) {
-	ChannelId := ""
+func (p *Plugin) getChannelIdFromToken(token string) (string, error) {
 	for _, app := range p.Applications {
-		if user.Token == app.Token {
-			ChannelId = app.ChannelId
+		if token == app.Token {
+			return app.ChannelId, nil
 		}
 	}
-	if ChannelId == "" {
-		return "", fmt.Errorf("No app found for token %s", user.Token)
+	return "", fmt.Errorf("No app found for token %s", token)
+}
+
+func (p *Plugin) PostUserMessage(user *AppUser, msg string) (string, error) {
+	channelId, err := p.getChannelIdFromToken(user.Token)
+	if err != nil {
+		return "", err
 	}
 	post, err2 := p.API.CreatePost(&model.Post{
 		UserId:    p.BotUserID,
-		ChannelId: ChannelId,
+		ChannelId: channelId,
 		RootId:    user.postId,
 		Message:   msg,
 	})

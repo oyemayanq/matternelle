@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 - Add commands and help message command : init, on, off, list, remove
 - Send name and email of the Mattermost user with each reply
 - Add `location` command to post the location of the app user in its thread
+- Stop posting a message when an app user connects or disconnects
 
 ## 0.2.0 - 2019-11-24
 - Make url server configurable in webcomponent
