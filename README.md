@@ -76,9 +76,9 @@ Each reply sent over the WebSocket contains the name (full name, or username if 
 
 ## Developing
 
-This plugin contains both a server and web app portion.
+The plugin only has a server part, written in Go. The chat box for your website is in the `webcomponent` folder and is built separately.
 
-Use `make dist` to build distributions of the plugin that you can upload to a Mattermost server.
+Use `make dist` to build the plugin bundle that you can upload to a Mattermost server. It only needs Go, and only supports Linux servers (amd64).
 
 Use `make check-style` to check the style.
 

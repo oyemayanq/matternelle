@@ -1,5 +1,4 @@
 GO ?= $(shell command -v go 2> /dev/null)
-NPM ?= $(shell command -v npm 2> /dev/null)
 CURL ?= $(shell command -v curl 2> /dev/null)
 MANIFEST_FILE ?= plugin.json
 export GO111MODULE=on
@@ -7,7 +6,7 @@ export GO111MODULE=on
 # You can include assets this directory into the bundle. This can be e.g. used to include profile pictures.
 ASSETS_DIR ?= assets
 
-# Verify environment, and define PLUGIN_ID, PLUGIN_VERSION, HAS_SERVER and HAS_WEBAPP as needed.
+# Verify environment, and define PLUGIN_ID, PLUGIN_VERSION and HAS_SERVER as needed.
 include build/setup.mk
 
 BUNDLE_NAME ?= $(PLUGIN_ID)-$(PLUGIN_VERSION).tar.gz
@@ -15,19 +14,15 @@ BUNDLE_NAME ?= $(PLUGIN_ID)-$(PLUGIN_VERSION).tar.gz
 ## Checks the code style, tests, builds and bundles the plugin.
 all: check-style test dist
 
-## Propagates plugin manifest information into the server/ and webapp/ folders as required.
+## Propagates plugin manifest information into the server/ folder as required.
 .PHONY: apply
 apply:
 	./build/bin/manifest apply
 
 ## Runs govet and gofmt against all packages.
 .PHONY: check-style
-check-style: webapp/.npminstall gofmt govet
+check-style: gofmt govet
 	@echo Checking for style guide compliance
-
-ifneq ($(HAS_WEBAPP),)
-	cd webapp && npm run lint
-endif
 
 ## Runs gofmt against all packages.
 .PHONY: gofmt
@@ -61,28 +56,13 @@ ifneq ($(HAS_SERVER),)
 	@echo Govet success
 endif
 
-## Builds the server, if it exists, including support for multiple architectures.
+## Builds the server, if it exists, as a static linux-amd64 binary without debug info.
 .PHONY: server
 server:
 ifneq ($(HAS_SERVER),)
-	mkdir -p server/dist;
-	cd server && env GOOS=linux GOARCH=amd64 $(GO) build -o dist/plugin-linux-amd64;
-	cd server && env GOOS=darwin GOARCH=amd64 $(GO) build -o dist/plugin-darwin-amd64;
-	cd server && env GOOS=windows GOARCH=amd64 $(GO) build -o dist/plugin-windows-amd64.exe;
-endif
-
-## Ensures NPM dependencies are installed without having to run this all the time.
-webapp/.npminstall:
-ifneq ($(HAS_WEBAPP),)
-	cd webapp && $(NPM) install
-	touch $@
-endif
-
-## Builds the webapp, if it exists.
-.PHONY: webapp
-webapp: webapp/.npminstall
-ifneq ($(HAS_WEBAPP),)
-	cd webapp && $(NPM) run build;
+	rm -rf server/dist
+	mkdir -p server/dist
+	cd server && env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build -trimpath -ldflags="-s -w" -o dist/plugin-linux-amd64
 endif
 
 ## Generates a tar bundle of the plugin for install.
@@ -101,17 +81,13 @@ ifneq ($(HAS_SERVER),)
 	mkdir -p dist/$(PLUGIN_ID)/server/dist;
 	cp -r server/dist/* dist/$(PLUGIN_ID)/server/dist/;
 endif
-ifneq ($(HAS_WEBAPP),)
-	mkdir -p dist/$(PLUGIN_ID)/webapp/dist;
-	cp -r webapp/dist/* dist/$(PLUGIN_ID)/webapp/dist/;
-endif
 	cd dist && tar -cvzf $(BUNDLE_NAME) $(PLUGIN_ID)
 
 	@echo plugin built at: dist/$(BUNDLE_NAME)
 
 ## Builds and bundles the plugin.
 .PHONY: dist
-dist:	apply server webapp bundle
+dist:	apply server bundle
 
 ## Installs the plugin to a (development) server.
 .PHONY: deploy
@@ -132,19 +108,16 @@ else
 	@echo "No supported deployment method available. Install plugin manually."
 endif
 
-## Runs any lints and unit tests defined for the server and webapp, if they exist.
+## Runs any lints and unit tests defined for the server, if it exists.
 .PHONY: test
-test: webapp/.npminstall
+test:
 ifneq ($(HAS_SERVER),)
 	$(GO) test -race -v ./server/...
-endif
-ifneq ($(HAS_WEBAPP),)
-	cd webapp && $(NPM) run fix;
 endif
 
 ## Creates a coverage report for the server code.
 .PHONY: coverage
-coverage: webapp/.npminstall
+coverage:
 ifneq ($(HAS_SERVER),)
 	$(GO) test -race -coverprofile=server/coverage.txt ./server/...
 	$(GO) tool cover -html=server/coverage.txt
@@ -156,11 +129,6 @@ clean:
 	rm -fr dist/
 ifneq ($(HAS_SERVER),)
 	rm -fr server/dist
-endif
-ifneq ($(HAS_WEBAPP),)
-	rm -fr webapp/.npminstall
-	rm -fr webapp/dist
-	rm -fr webapp/node_modules
 endif
 	rm -fr build/bin/
 

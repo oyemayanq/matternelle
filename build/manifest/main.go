@@ -21,10 +21,6 @@ var manifest = struct {
 }
 `
 
-const pluginIdJsFileTemplate = `export const id = '%s';
-export const version = '%s';
-`
-
 func main() {
 	if len(os.Args) <= 1 {
 		panic("no cmd specified")
@@ -45,11 +41,6 @@ func main() {
 
 	case "has_server":
 		if manifest.HasServer() {
-			fmt.Printf("true")
-		}
-
-	case "has_webapp":
-		if manifest.HasWebapp() {
 			fmt.Printf("true")
 		}
 
@@ -96,7 +87,7 @@ func dumpPluginVersion(manifest *model.Manifest) {
 	fmt.Printf("%s", manifest.Version)
 }
 
-// applyManifest propagates the plugin_id into the server and webapp folders, as necessary
+// applyManifest propagates the plugin_id into the server folder, as necessary
 func applyManifest(manifest *model.Manifest) error {
 	if manifest.HasServer() {
 		if err := ioutil.WriteFile(
@@ -105,16 +96,6 @@ func applyManifest(manifest *model.Manifest) error {
 			0644,
 		); err != nil {
 			return errors.Wrap(err, "failed to write server/manifest.go")
-		}
-	}
-
-	if manifest.HasWebapp() {
-		if err := ioutil.WriteFile(
-			"webapp/src/manifest.js",
-			[]byte(fmt.Sprintf(pluginIdJsFileTemplate, manifest.Id, manifest.Version)),
-			0644,
-		); err != nil {
-			return errors.Wrap(err, "failed to open webapp/src/manifest.js")
 		}
 	}
 
