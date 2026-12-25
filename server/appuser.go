@@ -30,6 +30,6 @@ func (u *AppUser) SendNbChatUser() error {
 	return u.c.WriteJSON(Command{Command: "nbChatUser", NbChatUser: nbChatUsers})
 }
 
-func (u *AppUser) SendMessage(msg string) error {
-	return u.c.WriteJSON(Command{Command: "msg", Msg: msg})
+func (u *AppUser) SendMessage(msg string, user *ReplyUser) error {
+	return u.c.WriteJSON(ReplyCommand{Command: "msg", Msg: msg, User: user})
 }

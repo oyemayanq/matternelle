@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 ## 0.3.0 - unreleased
 - Better CI add build stage
 - Add commands and help message command : init, on, off, list, remove
+- Send name and email of the Mattermost user with each reply
+- Add `location` command to post the location of the app user in its thread
 
 ## 0.2.0 - 2019-11-24
 - Make url server configurable in webcomponent
